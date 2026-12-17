@@ -26,6 +26,10 @@ function rs(){const d=Math.min(devicePixelRatio||1,2);C.width=innerWidth*d;C.hei
 addEventListener('resize',rs);rs();
 let SV={best:0,kills:0};try{Object.assign(SV,JSON.parse(localStorage.getItem('ns')))}catch(e){}
 const save=()=>{try{localStorage.setItem('ns',JSON.stringify(SV))}catch(e){}};
+const RK='nsrun';
+function saveRun(){try{localStorage.setItem(RK,JSON.stringify({P,wave,kills,lvl,xp,xpn,pend}))}catch(e){}}
+function getRun(){try{return JSON.parse(localStorage.getItem(RK))}catch(e){return null}}
+function clearRun(){try{localStorage.removeItem(RK)}catch(e){}}
 let AC,mute=0;const lastS={};
 function snd(k,f,d,t,v,sl,gap){const n=performance.now();if(!AC||mute||n-(lastS[k]||0)<(gap||0))return;lastS[k]=n;try{const T=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=t||'square';o.frequency.setValueAtTime(f,T);o.frequency.exponentialRampToValueAtTime(Math.max(30,f*(sl||.5)),T+d);g.gain.setValueAtTime(v||.04,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(T+d)}catch(e){}}
 // [id,name,icon,unlockWave,quality,desc,apply]
@@ -80,13 +84,15 @@ const hp=d[7]?d[1]+wave*4:d[1];const e={id:eid++,x:cl(x,20,W-20),y:cl(y,20,H-20)
 function pick(){const r=R();if(wave>=4&&r<.12)return'shooter';if(wave>=3&&r<.22)return'tank';if(wave>=2&&r<.45)return'runner';return'grunt'}
 function startWave(){wave++;phase='fight';wt=Math.min(40,20+wave*1.5);bt=0;P.hp=P.hpMax;
 if(wave>SV.best){SV.best=wave;const nu=U.filter(u=>u[3]==wave).map(u=>u[1]);if(nu.length)msg.push({s:'NEW UPGRADE UNLOCKED: '+nu.join(', '),t:3.5,c:'#4dffd2',y:.62});save()}
-if(wave%5==0){boss=mk('boss');msg.push({s:'!! BOSS !!',t:2.5,c:'#ff4d6d',y:.4});snd('B',90,.9,'sawtooth',.1,.4)}else msg.push({s:'WAVE '+wave,t:1.8,c:'#fff',y:.4})}
-function newGame(){P={x:W/2,y:H/2,cx:W/2+160,cy:H/2,r:12,hp:100,hpMax:100,regen:0,move:240,dmg:1,rate:4,proj:1,pierce:0,spd:640,crit:.05,critD:2,mag:100,xpm:1,bounce:0,boom:0,orbit:0,home:0,leech:0,range:560,cd:0,inv:0,oa:0,aim:0};
-E=[];G=[];TX=[];RG=[];nb=0;np=0;wave=0;kills=0;lvl=1;xp=0;xpn=7;pend=0;boss=null;msg=[];hs=0;shk=0;st='play';OV.style.display='none';startWave()}
+if(wave%5==0){boss=mk('boss');msg.push({s:'!! BOSS !!',t:2.5,c:'#ff4d6d',y:.4});snd('B',90,.9,'sawtooth',.1,.4)}else msg.push({s:'WAVE '+wave,t:1.8,c:'#fff',y:.4});saveRun()}
+function newGame(run){P={x:W/2,y:H/2,cx:W/2+160,cy:H/2,r:12,hp:100,hpMax:100,regen:0,move:240,dmg:1,rate:4,proj:1,pierce:0,spd:640,crit:.05,critD:2,mag:100,xpm:1,bounce:0,boom:0,orbit:0,home:0,leech:0,range:560,cd:0,inv:0,oa:0,aim:0};
+E=[];G=[];TX=[];RG=[];nb=0;np=0;wave=0;kills=0;lvl=1;xp=0;xpn=7;pend=0;boss=null;msg=[];hs=0;shk=0;if(run&&run.P){P=run.P;wave=run.wave-1;kills=run.kills;lvl=run.lvl;xp=run.xp;xpn=run.xpn;pend=run.pend}st='play';OV.style.display='none';startWave()}
+function btn(a){if(a=='cont')newGame(getRun());else if(a=='resume'){st='play';OV.style.display='none'}else if(a=='quit'){saveRun();menu()}else newGame()}
+function pause(){st='pause';showOV('<h2>PAUSED</h2><p>Wave '+wave+' · Level '+lvl+'</p><button data-a="resume">RESUME</button><button data-a="quit">SAVE &amp; QUIT</button>')}
 function showOV(h){OV.innerHTML=h;OV.style.display='flex'}
-function menu(){const ul=U.filter(u=>u[3]).map(u=>SV.best>=u[3]?`${u[2]} ${u[1]}`:`<s>🔒 reach wave ${u[3]}</s>`).join(' &nbsp;·&nbsp; ');
-showOV(`<h1>NEON SWARM</h1><p>WASD move &nbsp;·&nbsp; ARROW KEYS move crosshair &nbsp;·&nbsp; SPACE shoot &nbsp;·&nbsp; 1 2 3 pick upgrades &nbsp;·&nbsp; M mute</p><p>Infinite waves. Boss every 5 waves. Bullets fly until they leave the screen or the round ends.</p><p class="ul">${ul}</p><p>Best wave: <b>${SV.best}</b> &nbsp; Total kills: <b>${SV.kills}</b></p><button>START</button>`);st='menu'}
-function over(){st='over';SV.best=Math.max(SV.best,wave);save();snd('o',200,1,'sawtooth',.1,.2);const nx=U.filter(u=>u[3]>SV.best).sort((a,b)=>a[3]-b[3])[0];
+function menu(){const run=getRun(),ul=U.filter(u=>u[3]).map(u=>SV.best>=u[3]?`${u[2]} ${u[1]}`:`<s>🔒 reach wave ${u[3]}</s>`).join(' &nbsp;·&nbsp; ');
+showOV(`<h1>NEON SWARM</h1><p>WASD move &nbsp;·&nbsp; ARROW KEYS move crosshair &nbsp;·&nbsp; SPACE shoot &nbsp;·&nbsp; 1 2 3 pick upgrades &nbsp;·&nbsp; M mute &nbsp;·&nbsp; ESC pause &amp; save</p><p>Infinite waves. Boss every 5 waves. Bullets fly until they leave the screen or the round ends.</p><p class="ul">${ul}</p><p>Best wave: <b>${SV.best}</b> &nbsp; Total kills: <b>${SV.kills}</b></p>${run?`<button data-a="cont">CONTINUE · WAVE ${run.wave}</button>`:''}<button data-a="new">NEW RUN</button>`);st='menu'}
+function over(){st='over';clearRun();SV.best=Math.max(SV.best,wave);save();snd('o',200,1,'sawtooth',.1,.2);const nx=U.filter(u=>u[3]>SV.best).sort((a,b)=>a[3]-b[3])[0];
 showOV(`<h2>YOU DIED</h2><p>Wave <b>${wave}</b> · Level <b>${lvl}</b> · <b>${kills}</b> kills</p><p>Best wave: ${SV.best}${nx?` · next unlock at wave ${nx[3]}`:''}</p><button>TRY AGAIN</button>`)}
 function rq(){const rw=[100,35+wave*3,Math.max(0,wave-3)*4,Math.max(0,wave-7)*2];let r=R()*rw.reduce((a,b)=>a+b),i=0;while(i<3&&r>rw[i]){r-=rw[i];i++}return i+1}
 function openLevel(){st='level';const av=U.filter(u=>SV.best>=u[3]);ch=[];let g=0;
@@ -182,9 +188,9 @@ if(P&&st!='menu')draw();else{X.setTransform(1,0,0,1,0,0);X.fillStyle='#070815';X
 requestAnimationFrame(loop);
 const ia=()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)}catch(e){}};
 addEventListener('keydown',e=>{ia();const k=e.key.toLowerCase();K[k]=1;if(k.startsWith('arrow')||k==' ')e.preventDefault();
-if(k=='m')mute^=1;if(st=='level'&&'123'.includes(k)&&k)choose(+k-1);if((st=='menu'||st=='over')&&(k=='enter'||k==' '))newGame()});
+if(k=='m')mute^=1;if((k=='escape'||k=='p')&&st=='play')pause();else if(k=='escape'&&st=='pause')btn('resume');if(st=='level'&&'123'.includes(k)&&k)choose(+k-1);if((st=='menu'||st=='over')&&(k=='enter'||k==' '))btn(st=='menu'&&getRun()?'cont':'new')});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0});addEventListener('blur',()=>{K={}});
-OV.addEventListener('click',e=>{ia();const c=e.target.closest('.card');if(c)choose(+c.dataset.i);else if(e.target.closest('button'))newGame()});
+OV.addEventListener('click',e=>{ia();const c=e.target.closest('.card');if(c)choose(+c.dataset.i);else if(e.target.closest('button'))btn(e.target.closest('button').dataset.a)});
 C.addEventListener('pointerdown',e=>{ia();if(e.pointerType=='touch'){joy.on=1;joy.bx=e.clientX;joy.by=e.clientY;joy.x=joy.y=0}});
 C.addEventListener('pointermove',e=>{if(joy.on){const dx=e.clientX-joy.bx,dy=e.clientY-joy.by,l=Math.hypot(dx,dy)||1,m=Math.min(1,l/50);joy.x=dx/l*m;joy.y=dy/l*m}});
 const jo=()=>{joy.on=0;joy.x=joy.y=0};C.addEventListener('pointerup',jo);C.addEventListener('pointercancel',jo);
