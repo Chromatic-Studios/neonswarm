@@ -20,7 +20,7 @@ button:hover{transform:scale(1.07)}
 </style></head><body><canvas id="c"></canvas><div id="ov"></div>
 <script>
 const C=document.getElementById('c'),X=C.getContext('2d'),OV=document.getElementById('ov');
-const W=1280,H=720,TAU=Math.PI*2,R=Math.random,pc=v=>Math.round(v*100)+'%',cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const W=1280,H=720,TAU=Math.PI*2,R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let sc=1,ox=0,oy=0;
 function rs(){const d=Math.min(devicePixelRatio||1,2);C.width=innerWidth*d;C.height=innerHeight*d;sc=Math.min(C.width/W,C.height/H);ox=(C.width-W*sc)/2;oy=(C.height-H*sc)/2}
 addEventListener('resize',rs);rs();
@@ -28,27 +28,30 @@ let SV={best:0,kills:0};try{Object.assign(SV,JSON.parse(localStorage.getItem('ns
 const save=()=>{try{localStorage.setItem('ns',JSON.stringify(SV))}catch(e){}};
 let AC,mute=0;const lastS={};
 function snd(k,f,d,t,v,sl,gap){const n=performance.now();if(!AC||mute||n-(lastS[k]||0)<(gap||0))return;lastS[k]=n;try{const T=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=t||'square';o.frequency.setValueAtTime(f,T);o.frequency.exponentialRampToValueAtTime(Math.max(30,f*(sl||.5)),T+d);g.gain.setValueAtTime(v||.04,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(T+d)}catch(e){}}
-// [id,name,icon,unlockWave,value(r),desc(v),apply(v)]
+// [id,name,icon,unlockWave,quality,desc,apply]
 const U=[
-['dmg','Hardened Rounds','💥',0,r=>.2*r,v=>`+${pc(v)} damage`,v=>P.dmg*=1+v],
-['rate','Hair Trigger','⚡',0,r=>.18*r,v=>`+${pc(v)} fire rate`,v=>P.rate*=1+v],
-['proj','Extra Barrel','🔫',0,r=>Math.max(1,r*.6|0),v=>`+${v} projectile${v>1?'s':''}`,v=>P.proj+=v],
-['pierce','Piercing Tips','🏹',0,r=>Math.ceil(r),v=>`+${v} pierce`,v=>P.pierce+=v],
-['bspd','Rocket Fuel','🚀',0,r=>.2*r,v=>`+${pc(v)} bullet speed & range`,v=>{P.spd*=1+v;P.range*=1+v/2}],
-['hp','Vitality','❤️',0,r=>20*r|0,v=>`+${v} max HP and heal ${v}`,v=>{P.hpMax+=v;P.hp=Math.min(P.hpMax,P.hp+v)}],
-['regen','Regeneration','🩹',0,r=>.8*r,v=>`+${v.toFixed(1)} HP per second`,v=>P.regen+=v],
-['move','Fleet Feet','👟',0,r=>.1*r,v=>`+${pc(v)} move speed`,v=>P.move*=1+v],
-['crit','Eagle Eye','🎯',0,r=>.08*r,v=>`+${pc(v)} crit chance`,v=>P.crit+=v],
-['critd','Heavy Hitter','🔨',2,r=>.4*r,v=>`+${pc(v)} crit damage`,v=>P.critD+=v],
-['mag','Magnetism','🧲',0,r=>.35*r,v=>`+${pc(v)} pickup range`,v=>P.mag*=1+v],
-['xp','Quick Learner','📘',0,r=>.15*r,v=>`+${pc(v)} XP gain`,v=>P.xpm*=1+v],
-['bounce','Ricochet','🔄',3,r=>Math.ceil(r*.8),v=>`Bullets bounce off walls x${v}`,v=>P.bounce+=v],
-['boom','Volatile Rounds','🧨',5,r=>38*r|0,v=>`Hits explode, +${v} radius`,v=>P.boom+=v],
-['orbit','Blade Orbit','🌀',7,r=>Math.max(1,r*.7|0),v=>`+${v} orbiting blade${v>1?'s':''}`,v=>P.orbit+=v],
-['home','Seeker Rounds','🧿',9,r=>.2*r,v=>`Bullets home in (+${pc(v)})`,v=>P.home+=v],
-['leech','Vampirism','🩸',11,r=>.5*r,v=>`Kills heal ${v.toFixed(1)} HP`,v=>P.leech+=v]];
-const RA=[['COMMON','#9aa4c8',1],['RARE','#4aa8ff',1.6],['EPIC','#c05cff',2.4],['LEGENDARY','#ffb020',4]];
-const T={grunt:[13,20,70,8,2,1,0,0],runner:[10,11,150,6,3,1,1,0],tank:[24,100,42,16,4,5,2,0],shooter:[12,22,58,6,5,2,3,0],boss:[52,1000,55,20,2,60,4,1]};
+['move','Fleet Feet','👟',0,1,'+10% move speed',()=>P.move*=1.1],
+['mag','Magnetism','🧲',0,1,'+40% pickup range',()=>P.mag*=1.4],
+['xp','Quick Learner','📘',0,1,'+15% XP gain',()=>P.xpm*=1.15],
+['bspd','Rocket Fuel','🚀',0,1,'+20% bullet speed & range',()=>{P.spd*=1.2;P.range*=1.1}],
+['regen','Regeneration','🩹',0,1,'+0.5 HP per second',()=>P.regen+=.5],
+['rate','Hair Trigger','⚡',0,2,'+20% fire rate',()=>P.rate*=1.2],
+['crit','Eagle Eye','🎯',0,2,'+10% crit chance',()=>P.crit+=.1],
+['hp','Vitality','❤️',0,2,'+20 max HP',()=>{P.hpMax+=20;P.hp+=20}],
+['pierce','Piercing Tips','🏹',0,2,'+1 pierce',()=>P.pierce++],
+['critd','Heavy Hitter','🔨',2,2,'+50% crit damage',()=>P.critD+=.5],
+['bounce','Ricochet','🔄',3,2,'Bullets bounce off walls x2',()=>P.bounce+=2],
+['home','Seeker Rounds','🧿',9,2,'Bullets home in',()=>P.home+=.25],
+['leech','Vampirism','🩸',11,2,'Kills heal 0.5 HP',()=>P.leech+=.5],
+['dmg','Hardened Rounds','💥',0,3,'+0.5 damage',()=>P.dmg+=.5],
+['proj','Extra Barrel','🔫',0,3,'+1 projectile',()=>P.proj++],
+['boom','Volatile Rounds','🧨',5,3,'Hits explode',()=>P.boom+=45],
+['orbit','Blade Orbit','🌀',7,3,'+1 orbiting blade',()=>P.orbit++],
+['twin','Twin Fury','🔱',4,4,'+2 projectiles, +25% fire rate',()=>{P.proj+=2;P.rate*=1.25}],
+['titan','Titan Rounds','☄️',6,4,'+1 damage, +2 pierce',()=>{P.dmg++;P.pierce+=2}]];
+const QC=['','#9aa4c8','#4aa8ff','#c05cff','#ffb020'];
+// [radius,hp,speed,dmg,colorIdx,xp,shape,isBoss]
+const T={runner:[10,1,150,6,3,1,1,0],grunt:[13,2,65,8,2,1,0,0],shooter:[12,2,55,6,5,2,3,0],tank:[24,4,40,16,4,15,2,0],boss:[52,30,50,18,2,60,4,1]};
 const PCOL=['#fff','#ffe066','#ff4d6d','#ff9a3d','#b46bff','#4dffd2','#ff7ab8','#5cb8ff'];
 let st='menu',P,E=[],G=[],TX=[],RG=[],wave=0,wt=0,phase='',bt=0,kills=0,lvl=1,xp=0,xpn=7,pend=0,shk=0,hs=0,fl=0,gc=0,gct=0,boss=null,msg=[],eid=0,fr=0,ab=0,ch=[],K={};
 const joy={on:0,x:0,y:0,bx:0,by:0};
@@ -66,51 +69,54 @@ const x0=cl((x-rad)/CS|0,0,GC-1),x1=cl((x+rad)/CS|0,0,GC-1),y0=cl((y-rad)/CS|0,0
 for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)for(let j=GH[cy*GC+cx];j>=0;j=GN[j]){const e=E[j];if(e.dead)continue;const dx=e.x-x,dy=e.y-y;if(dx*dx+dy*dy<(rad+e.r)**2)hurt(e,d,0,dx,dy)}}
 function hurt(e,d,cr,dx,dy){if(e.dead)return;e.hp-=d;e.fl=.07;const l=Math.hypot(dx,dy)||1,k=e.boss?15:e.r>20?60:170;e.kx+=dx/l*k;e.ky+=dy/l*k;
 if(TX.length<45)TX.push({x:e.x+R()*10-5,y:e.y-e.r,v:d,t:.6,c:cr});snd('h',cr?420:260+R()*80,.06,'square',.025,.6,45);if(e.hp<=0)die(e)}
-function drop(x,y,v,big){if(G.length>260){addXp(v);return}const a=R()*TAU,s=big?200+R()*250:40+R()*70;G.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,v,t:0})}
+function drop(x,y,v,big){if(G.length>260){addXp(v);return}const a=R()*TAU,s=big?200+R()*250:40+R()*70;G.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,v,t:0,big:v>=5})}
 function addXp(v){xp+=v*P.xpm;while(xp>=xpn){xp-=xpn;lvl++;pend++;xpn=Math.floor(5+lvl*3+lvl*lvl*.3)}}
 function die(e){e.dead=1;kills++;SV.kills++;part(e.x,e.y,e.boss?160:8+e.r/2|0,e.ci,e.boss?520:230,.55);part(e.x,e.y,4,0,160,.3);
 shk=Math.max(shk,e.boss?18:e.r>20?4:1.5);if(P.leech)P.hp=Math.min(P.hpMax,P.hp+P.leech);snd('k',e.boss?70:200+R()*100,e.boss?.8:.12,'sawtooth',e.boss?.12:.04,.3,25);
-const n=e.boss?25:1;for(let i=0;i<n;i++)drop(e.x,e.y,e.xp/n,e.boss);
-if(e.boss){hs=.4;boss=null;pend++;for(let i=nb-1;i>=0;i--)if(B[i*S+10])rmB(i);msg.push({s:'BOSS DOWN  +1 LEVEL',t:2.5,c:'#ffd24a',y:.4});P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.3)}}
-function mk(k,x,y){const d=T[k],hm=1+wave*.2+wave*wave*.01;if(x==null){for(let i=0;i<6;i++){x=40+R()*(W-80);y=40+R()*(H-80);if(Math.hypot(x-P.x,y-P.y)>320)break}}
-const hp=d[1]*(d[7]?1+wave*.35:hm);const e={id:eid++,x:cl(x,20,W-20),y:cl(y,20,H-20),r:d[0],hp,mhp:hp,s:d[2]*(1+wave*.01),d:d[3]*(1+wave*.05)|0,ci:d[4],xp:d[5]*(d[7]?1+wave*.2:1),sh:d[6],boss:d[7],sp:d[7]?1.2:.6,fl:0,kx:0,ky:0,cd:1+R()*2,ocd:0,pt:2,pat:0,q:0,qt:0};E.push(e);return e}
-function pick(){const r=R();if(wave>=4&&r<.14)return'shooter';if(wave>=3&&r<.24)return'tank';if(wave>=2&&r<.45)return'runner';return'grunt'}
-function startWave(){wave++;phase='fight';wt=Math.min(40,20+wave*1.5);bt=0;P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.15);
+const n=e.boss?25:e.xp>=15?5:1;for(let i=0;i<n;i++)drop(e.x,e.y,e.xp/n,e.boss||e.xp>=15);
+if(e.boss){hs=.4;boss=null;pend++;for(let i=nb-1;i>=0;i--)if(B[i*S+10])rmB(i);msg.push({s:'BOSS DOWN  +1 LEVEL',t:2.5,c:'#ffd24a',y:.4})}}
+function mk(k,x,y){const d=T[k];if(x==null){for(let i=0;i<6;i++){x=40+R()*(W-80);y=40+R()*(H-80);if(Math.hypot(x-P.x,y-P.y)>320)break}}
+const hp=d[7]?d[1]+wave*4:d[1];const e={id:eid++,x:cl(x,20,W-20),y:cl(y,20,H-20),r:d[0],hp,mhp:hp,s:d[2]*(1+wave*.008),d:d[3]*(1+wave*.04)|0,ci:d[4],xp:d[5]*(d[7]?1+wave*.2:1),sh:d[6],boss:d[7],sp:d[7]?1.2:.6,fl:0,kx:0,ky:0,cd:1+R()*2,ocd:0,pt:2.5,pat:0,q:0,qt:0};E.push(e);return e}
+function pick(){const r=R();if(wave>=4&&r<.12)return'shooter';if(wave>=3&&r<.22)return'tank';if(wave>=2&&r<.45)return'runner';return'grunt'}
+function startWave(){wave++;phase='fight';wt=Math.min(40,20+wave*1.5);bt=0;P.hp=P.hpMax;
 if(wave>SV.best){SV.best=wave;const nu=U.filter(u=>u[3]==wave).map(u=>u[1]);if(nu.length)msg.push({s:'NEW UPGRADE UNLOCKED: '+nu.join(', '),t:3.5,c:'#4dffd2',y:.62});save()}
 if(wave%5==0){boss=mk('boss');msg.push({s:'!! BOSS !!',t:2.5,c:'#ff4d6d',y:.4});snd('B',90,.9,'sawtooth',.1,.4)}else msg.push({s:'WAVE '+wave,t:1.8,c:'#fff',y:.4})}
-function newGame(){P={x:W/2,y:H/2,r:12,hp:100,hpMax:100,regen:0,move:240,dmg:10,rate:2.5,proj:1,pierce:0,spd:640,crit:.05,critD:2,mag:100,xpm:1,bounce:0,boom:0,orbit:0,home:0,leech:0,range:560,cd:0,inv:0,oa:0,aim:0};
+function newGame(){P={x:W/2,y:H/2,r:12,hp:100,hpMax:100,regen:0,move:240,dmg:1,rate:4,proj:1,pierce:0,spd:640,crit:.05,critD:2,mag:100,xpm:1,bounce:0,boom:0,orbit:0,home:0,leech:0,range:560,cd:0,inv:0,oa:0,aim:0};
 E=[];G=[];TX=[];RG=[];nb=0;np=0;wave=0;kills=0;lvl=1;xp=0;xpn=7;pend=0;boss=null;msg=[];hs=0;shk=0;st='play';OV.style.display='none';startWave()}
 function showOV(h){OV.innerHTML=h;OV.style.display='flex'}
 function menu(){const ul=U.filter(u=>u[3]).map(u=>SV.best>=u[3]?`${u[2]} ${u[1]}`:`<s>🔒 reach wave ${u[3]}</s>`).join(' &nbsp;·&nbsp; ');
-showOV(`<h1>NEON SWARM</h1><p>WASD / arrows / touch to move &nbsp;·&nbsp; auto-aim &nbsp;·&nbsp; 1 2 3 to pick upgrades &nbsp;·&nbsp; M mute</p><p>Survive infinite waves. Boss every 5 waves. Reach new waves to unlock new upgrades.</p><p class="ul">${ul}</p><p>Best wave: <b>${SV.best}</b> &nbsp; Total kills: <b>${SV.kills}</b></p><button>START</button>`);st='menu'}
+showOV(`<h1>NEON SWARM</h1><p>WASD move &nbsp;·&nbsp; ARROW KEYS aim &nbsp;·&nbsp; SPACE shoot &nbsp;·&nbsp; 1 2 3 pick upgrades &nbsp;·&nbsp; M mute</p><p>Infinite waves. Boss every 5 waves. Reach new waves to unlock upgrades.</p><p class="ul">${ul}</p><p>Best wave: <b>${SV.best}</b> &nbsp; Total kills: <b>${SV.kills}</b></p><button>START</button>`);st='menu'}
 function over(){st='over';SV.best=Math.max(SV.best,wave);save();snd('o',200,1,'sawtooth',.1,.2);const nx=U.filter(u=>u[3]>SV.best).sort((a,b)=>a[3]-b[3])[0];
 showOV(`<h2>YOU DIED</h2><p>Wave <b>${wave}</b> · Level <b>${lvl}</b> · <b>${kills}</b> kills</p><p>Best wave: ${SV.best}${nx?` · next unlock at wave ${nx[3]}`:''}</p><button>TRY AGAIN</button>`)}
-function rr(){const rw=[100,10+wave*3,Math.max(0,wave-3)*3,Math.max(0,wave-8)*1.5+(wave>12?5:0)];let r=R()*rw.reduce((a,b)=>a+b),i=0;while(i<3&&r>rw[i]){r-=rw[i];i++}return i}
-function openLevel(){st='level';const av=U.filter(u=>SV.best>=u[3]);ch=[];while(ch.length<3&&av.length>ch.length){const u=av[R()*av.length|0];if(!ch.some(c=>c.u==u))ch.push({u,ri:rr()})}
+function rq(){const rw=[100,35+wave*3,Math.max(0,wave-3)*4,Math.max(0,wave-7)*2];let r=R()*rw.reduce((a,b)=>a+b),i=0;while(i<3&&r>rw[i]){r-=rw[i];i++}return i+1}
+function openLevel(){st='level';const av=U.filter(u=>SV.best>=u[3]);ch=[];let g=0;
+while(ch.length<3&&ch.length<av.length&&g++<60){const q=rq();let pl=av.filter(u=>u[4]==q&&!ch.includes(u));if(!pl.length)pl=av.filter(u=>!ch.includes(u));ch.push(pl[R()*pl.length|0])}
 snd('l',440,.5,'sine',.07,2);snd('l2',660,.4,'sine',.05,2);
-showOV(`<h2>LEVEL ${lvl}${pend>1?` <small>(+${pend-1} more)</small>`:''}</h2><div class="cards">${ch.map((c,i)=>{const r=RA[c.ri],v=c.u[4](r[2]);return`<div class="card" data-i="${i}" style="--c:${r[1]};--d:${i*.08}s"><small>${r[0]}</small><i>${c.u[2]}</i><b>${c.u[1]}</b><span>${c.u[5](v)}</span><em>[${i+1}]</em></div>`}).join('')}</div>`)}
-function choose(i){const c=ch[i];if(!c||st!='level')return;c.u[6](c.u[4](RA[c.ri][2]));pend--;snd('c',880,.2,'square',.05,1.5);if(pend>0)openLevel();else{st='play';OV.style.display='none';P.inv=1}}
+showOV(`<h2>LEVEL ${lvl}${pend>1?` <small>(+${pend-1} more)</small>`:''}</h2><div class="cards">${ch.map((u,i)=>`<div class="card" data-i="${i}" style="--c:${QC[u[4]]};--d:${i*.08}s"><small>QUALITY ${u[4]} ${'★'.repeat(u[4])}</small><i>${u[2]}</i><b>${u[1]}</b><span>${u[5]}</span><em>[${i+1}]</em></div>`).join('')}</div>`)}
+function choose(i){const u=ch[i];if(!u||st!='level')return;u[6]();pend--;snd('c',880,.2,'square',.05,1.5);if(pend>0)openLevel();else{st='play';OV.style.display='none';P.inv=1}}
 function hitP(d){if(P.inv>0)return;P.hp-=d;P.inv=.6;fl=.35;shk=Math.max(shk,9);part(P.x,P.y,16,2,300,.5);snd('p',140,.3,'sawtooth',.09,.3,0);hs=.06;if(P.hp<=0)over()}
-function fire(){const n=P.proj,sp=Math.min(.14,.7/n),life=P.range/P.spd;for(let k=0;k<n;k++){const a=P.aim+(k-(n-1)/2)*sp+(R()-.5)*.04,cr=R()<P.crit?1:0;bul(P.x+Math.cos(a)*16,P.y+Math.sin(a)*16,Math.cos(a)*P.spd,Math.sin(a)*P.spd,life,P.dmg*(cr?P.critD:1)*(.9+R()*.2),cr?5:3.5,P.pierce,P.bounce,0,cr)}
+function fire(){const n=P.proj,sp=Math.min(.14,.7/n),life=P.range/P.spd;for(let k=0;k<n;k++){const a=P.aim+(k-(n-1)/2)*sp+(R()-.5)*.04,cr=R()<P.crit?1:0;bul(P.x+Math.cos(a)*16,P.y+Math.sin(a)*16,Math.cos(a)*P.spd,Math.sin(a)*P.spd,life,P.dmg*(cr?P.critD:1),cr?5:3.5,P.pierce,P.bounce,0,cr)}
 part(P.x+Math.cos(P.aim)*18,P.y+Math.sin(P.aim)*18,2,1,150,.15);snd('s',700+R()*100,.05,'square',.012,.5,50)}
 function upd(dt){fr++;ab=14;
-let ix=((K.d||K.arrowright)?1:0)-((K.a||K.arrowleft)?1:0),iy=((K.s||K.arrowdown)?1:0)-((K.w||K.arrowup)?1:0);if(joy.on){ix=joy.x;iy=joy.y}
+let ix=(K.d?1:0)-(K.a?1:0),iy=(K.s?1:0)-(K.w?1:0);if(joy.on){ix=joy.x;iy=joy.y}
 const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
 P.x=cl(P.x+ix*P.move*dt,P.r,W-P.r);P.y=cl(P.y+iy*P.move*dt,P.r,H-P.r);P.inv-=dt;P.hp=Math.min(P.hpMax,P.hp+P.regen*dt);
-if(phase=='fight'){wt-=dt;if(wt<=0&&!boss){phase='break';bt=3;for(const e of E)if(!e.dead)die(e);for(let i=nb-1;i>=0;i--)if(B[i*S+10])rmB(i);msg.push({s:'WAVE CLEARED',t:1.8,c:'#4dffd2',y:.4})}
-else{bt-=dt;if(bt<=0){bt=Math.max(.1,.85-wave*.035);let n=1+(wave/4|0);if(boss)n=Math.ceil(n/2);for(;n--&&E.length<300;)mk(pick())}}}
+if(phase=='fight'){wt-=dt;if(wt<=0&&!boss){phase='break';bt=3;P.hp=P.hpMax;for(const e of E)if(!e.dead)die(e);for(let i=nb-1;i>=0;i--)if(B[i*S+10])rmB(i);msg.push({s:'WAVE CLEARED',t:1.8,c:'#4dffd2',y:.4})}
+else if(!boss){bt-=dt;if(bt<=0){bt=Math.max(.15,.95-wave*.03);let n=1+(wave/5|0);for(;n--&&E.length<250;)mk(pick())}}}
 else{bt-=dt;if(bt<=0)startWave()}
-let tg=null,bd=P.range*P.range;for(const e of E){if(e.dead||e.sp>0)continue;const dx=e.x-P.x,dy=e.y-P.y,d=dx*dx+dy*dy;if(d<bd){bd=d;tg=e}}
-if(tg){P.aim=Math.atan2(tg.y-P.y,tg.x-P.x);P.cd-=dt;let g=0;while(P.cd<=0&&g++<4){P.cd+=1/P.rate;fire()}}else P.cd=Math.max(P.cd-dt,0);
+const ax=(K.arrowright?1:0)-(K.arrowleft?1:0),ay=(K.arrowdown?1:0)-(K.arrowup?1:0);let shoot=K[' '];
+if(ax||ay)P.aim=Math.atan2(ay,ax);
+if(joy.on){shoot=1;let bd=P.range*P.range;for(const e of E){if(e.dead||e.sp>0)continue;const dx=e.x-P.x,dy=e.y-P.y,d=dx*dx+dy*dy;if(d<bd){bd=d;P.aim=Math.atan2(dy,dx)}}}
+P.cd-=dt;if(shoot){let g=0;while(P.cd<=0&&g++<4){P.cd+=1/P.rate;fire()}}else P.cd=Math.max(P.cd,0);
 for(const e of E){if(e.dead)continue;e.fl-=dt;e.ocd-=dt;if(e.sp>0){e.sp-=dt;continue}
 const dx=P.x-e.x,dy=P.y-e.y,dist=Math.hypot(dx,dy)||1;let mx=dx/dist,my=dy/dist,sp=e.s;
-if(e.sh==3){if(dist<240){mx=-mx;my=-my}else if(dist<330)sp=0;e.cd-=dt;if(e.cd<=0&&dist<650){e.cd=2.2;ebul(e.x,e.y,Math.atan2(dy,dx),210,e.d)}}
-if(e.boss){const bs=Math.min(330,190+wave*3);if(dist<260)sp*=.2;e.pt-=dt;
-if(e.pt<=0){e.pt=Math.max(1,2.2-wave*.02);const k=e.pat++%4,a0=Math.atan2(dy,dx);
-if(k==0){const n=Math.min(40,16+wave);for(let i=0;i<n;i++)ebul(e.x,e.y,i/n*TAU,bs,e.d)}
-else if(k==1){const n=7+(wave/5|0)*2;for(let i=0;i<n;i++)ebul(e.x,e.y,a0+(i-(n-1)/2)*.14,bs*1.2,e.d)}
-else if(k==2)e.q=14;else for(let i=0;i<6;i++)mk('grunt',e.x+Math.cos(i)*80,e.y+Math.sin(i)*80);snd('B',120,.3,'sawtooth',.06,.5)}
-if(e.q>0){e.qt-=dt;if(e.qt<=0){e.qt=.1;e.q--;for(let j=0;j<3;j++)ebul(e.x,e.y,e.q*.55+j*TAU/3,bs*.9,e.d)}}}
+if(e.sh==3){if(dist<240){mx=-mx;my=-my}else if(dist<330)sp=0;e.cd-=dt;if(e.cd<=0&&dist<650){e.cd=2.6;ebul(e.x,e.y,Math.atan2(dy,dx),190,e.d)}}
+if(e.boss){const bs=Math.min(270,170+wave*2);if(dist<260)sp*=.2;e.pt-=dt;
+if(e.pt<=0){e.pt=Math.max(1.3,2.6-wave*.02);const k=e.pat++%4,a0=Math.atan2(dy,dx);
+if(k==0||k==3){const n=Math.min(36,14+wave),off=k?TAU/n/2:0;for(let i=0;i<n;i++)ebul(e.x,e.y,off+i/n*TAU,bs,e.d)}
+else if(k==1){const n=7+(wave/5|0)*2;for(let i=0;i<n;i++)ebul(e.x,e.y,a0+(i-(n-1)/2)*.14,bs*1.15,e.d)}
+else e.q=12;snd('B',120,.3,'sawtooth',.06,.5)}
+if(e.q>0){e.qt-=dt;if(e.qt<=0){e.qt=.12;e.q--;for(let j=0;j<3;j++)ebul(e.x,e.y,e.q*.55+j*TAU/3,bs*.85,e.d)}}}
 e.x=cl(e.x+(mx*sp+e.kx)*dt,0,W);e.y=cl(e.y+(my*sp+e.ky)*dt,0,H);const f=1-Math.min(1,dt*9);e.kx*=f;e.ky*=f;
 if(dist<e.r+P.r&&P.inv<=0){hitP(e.d);e.kx-=mx*300;e.ky-=my*300}}
 grid();
@@ -123,11 +129,11 @@ if(f){const a=Math.atan2(B[o+3],B[o+2]);let df=Math.atan2(ty-y,tx-x)-a;df=Math.a
 let hit=0;for(let yy=Math.max(0,cy-1);yy<=Math.min(GR-1,cy+1)&&!hit;yy++)for(let xx=Math.max(0,cx-1);xx<=Math.min(GC-1,cx+1)&&!hit;xx++)for(let j=GH[yy*GC+xx];j>=0;j=GN[j]){const e=E[j];if(e.dead||e.id===B[o+9])continue;const dx=e.x-x,dy=e.y-y,rr=e.r+B[o+6];if(dx*dx+dy*dy<rr*rr){hit=e;break}}
 if(hit){const cr=B[o+11],dm=B[o+5],vx=B[o+2],vy=B[o+3];hurt(hit,dm,cr,vx,vy);B[o+9]=hit.id;part(x,y,2,cr?3:1,140,.2);if(P.boom&&ab-->0)aoe(x,y,P.boom,dm*.5);if(B[o+7]>0)B[o+7]--;else rmB(i)}}
 if(P.orbit){P.oa+=dt*3.4;for(let k=0;k<P.orbit;k++){const a=P.oa+k*TAU/P.orbit,bx=P.x+Math.cos(a)*68,by=P.y+Math.sin(a)*68,cx=cl(bx/CS|0,0,GC-1),cy=cl(by/CS|0,0,GR-1);
-for(let yy=Math.max(0,cy-1);yy<=Math.min(GR-1,cy+1);yy++)for(let xx=Math.max(0,cx-1);xx<=Math.min(GC-1,cx+1);xx++)for(let j=GH[yy*GC+xx];j>=0;j=GN[j]){const e=E[j];if(e.dead||e.ocd>0)continue;if(Math.hypot(e.x-bx,e.y-by)<e.r+12){e.ocd=.22;hurt(e,P.dmg*.9,0,e.x-P.x,e.y-P.y);part(bx,by,3,5,160,.2)}}}}
+for(let yy=Math.max(0,cy-1);yy<=Math.min(GR-1,cy+1);yy++)for(let xx=Math.max(0,cx-1);xx<=Math.min(GC-1,cx+1);xx++)for(let j=GH[yy*GC+xx];j>=0;j=GN[j]){const e=E[j];if(e.dead||e.ocd>0)continue;if(Math.hypot(e.x-bx,e.y-by)<e.r+12){e.ocd=.3;hurt(e,P.dmg,0,e.x-P.x,e.y-P.y);part(bx,by,3,5,160,.2)}}}}
 const mg=phase=='break';
 for(let i=G.length-1;i>=0;i--){const g=G[i],dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy)||1;
 if(mg||d<P.mag||g.m){g.m=1;g.t+=dt;const s=300+g.t*1600;g.vx=dx/d*s;g.vy=dy/d*s}else{const f=1-Math.min(1,dt*5);g.vx*=f;g.vy*=f}
-g.x+=g.vx*dt;g.y+=g.vy*dt;if(d<P.r+8){G[i]=G[G.length-1];G.pop();addXp(g.v);part(g.x,g.y,3,5,90,.25);snd('g',500+Math.min(gc,24)*40,.07,'sine',.03,1.4,0);gc++;gct=.8}}
+g.x+=g.vx*dt;g.y+=g.vy*dt;if(d<P.r+8){G[i]=G[G.length-1];G.pop();addXp(g.v);part(g.x,g.y,g.big?6:3,5,90,.25);snd('g',500+Math.min(gc,24)*40,.07,'sine',.03,1.4,0);gc++;gct=.8}}
 gct-=dt;if(gct<=0)gc=0;
 if(E.some(e=>e.dead))E=E.filter(e=>!e.dead);
 for(let i=np-1;i>=0;i--){const o=i*7;if((PA[o+4]-=dt)<=0){np--;if(i!==np)PA.copyWithin(o,np*7,np*7+7);continue}const f=1-Math.min(1,dt*3.5);PA[o+2]*=f;PA[o+3]*=f;PA[o]+=PA[o+2]*dt;PA[o+1]+=PA[o+3]*dt}
@@ -139,7 +145,7 @@ function draw(){X.setTransform(1,0,0,1,0,0);X.fillStyle='#070815';X.fillRect(0,0
 X.setTransform(sc,0,0,sc,ox+(R()-.5)*shk*sc,oy+(R()-.5)*shk*sc);X.fillStyle='#0d1024';X.fillRect(0,0,W,H);
 X.strokeStyle='#ffffff0d';X.lineWidth=1;X.beginPath();for(let x=0;x<=W;x+=64){X.moveTo(x,0);X.lineTo(x,H)}for(let y=0;y<=H;y+=64){X.moveTo(0,y);X.lineTo(W,y)}X.stroke();
 X.strokeStyle='#5c6cff';X.lineWidth=3;X.strokeRect(1.5,1.5,W-3,H-3);
-X.fillStyle='#4dffd2';X.beginPath();for(const g of G){X.moveTo(g.x,g.y-5);X.lineTo(g.x+4,g.y);X.lineTo(g.x,g.y+5);X.lineTo(g.x-4,g.y)}X.fill();
+X.fillStyle='#4dffd2';X.beginPath();for(const g of G){const s=g.big?8:5;X.moveTo(g.x,g.y-s);X.lineTo(g.x+s*.8,g.y);X.lineTo(g.x,g.y+s);X.lineTo(g.x-s*.8,g.y)}X.fill();
 for(const e of E){const s=e.sp>0;X.globalAlpha=s?.35:1;X.fillStyle=e.fl>0?'#fff':PCOL[e.ci];X.beginPath();const r=e.r,a=Math.atan2(P.y-e.y,P.x-e.x);
 if(e.sh==1){X.moveTo(e.x+Math.cos(a)*r*1.3,e.y+Math.sin(a)*r*1.3);X.lineTo(e.x+Math.cos(a+2.4)*r,e.y+Math.sin(a+2.4)*r);X.lineTo(e.x+Math.cos(a-2.4)*r,e.y+Math.sin(a-2.4)*r)}
 else if(e.sh==2)X.rect(e.x-r,e.y-r,r*2,r*2);else if(e.sh==3){X.moveTo(e.x,e.y-r);X.lineTo(e.x+r,e.y);X.lineTo(e.x,e.y+r);X.lineTo(e.x-r,e.y)}else X.arc(e.x,e.y,r,0,TAU);
@@ -148,6 +154,7 @@ else if(!s&&e.sh!=1){X.fillStyle='#0d1024';X.beginPath();X.arc(e.x+Math.cos(a)*r
 X.globalAlpha=1;
 X.fillStyle=P.inv>0&&(fr>>2&1)?'#fff':'#ffd24a';X.shadowColor='#ffb020';X.shadowBlur=18;X.beginPath();X.arc(P.x,P.y,P.r,0,TAU);X.fill();X.shadowBlur=0;
 X.strokeStyle='#fff';X.lineWidth=5;X.lineCap='round';X.beginPath();X.moveTo(P.x,P.y);X.lineTo(P.x+Math.cos(P.aim)*20,P.y+Math.sin(P.aim)*20);X.stroke();
+X.globalAlpha=.25;X.lineWidth=2;X.beginPath();X.moveTo(P.x+Math.cos(P.aim)*30,P.y+Math.sin(P.aim)*30);X.lineTo(P.x+Math.cos(P.aim)*90,P.y+Math.sin(P.aim)*90);X.stroke();X.globalAlpha=1;
 if(P.orbit){X.fillStyle='#4dffd2';X.beginPath();for(let k=0;k<P.orbit;k++){const a=P.oa+k*TAU/P.orbit,bx=P.x+Math.cos(a)*68,by=P.y+Math.sin(a)*68;X.moveTo(bx+12,by);X.arc(bx,by,12,0,TAU)}X.fill()}
 X.globalCompositeOperation='lighter';
 for(let m=0;m<3;m++){X.beginPath();let any=0;for(let i=0;i<nb;i++){const o=i*S,k=B[o+10]?2:B[o+11]?1:0;if(k!==m)continue;X.moveTo(B[o],B[o+1]);X.lineTo(B[o]-B[o+2]*.025,B[o+1]-B[o+3]*.025);any=1}
@@ -155,7 +162,7 @@ if(any){X.globalAlpha=.3;X.strokeStyle=BC[m][1];X.lineWidth=m==2?14:11;X.stroke(
 for(let c=0;c<8;c++){X.fillStyle=PCOL[c];X.beginPath();for(let i=0;i<np;i++){const o=i*7;if(PA[o+6]!==c)continue;const r=1+3*PA[o+4]/PA[o+5];X.rect(PA[o]-r/2,PA[o+1]-r/2,r,r)}X.fill()}
 X.lineWidth=4;for(const g of RG){X.globalAlpha=1-g.t;X.strokeStyle='#ff9a3d';X.beginPath();X.arc(g.x,g.y,g.r*Math.sqrt(g.t),0,TAU);X.stroke()}
 X.globalCompositeOperation='source-over';X.globalAlpha=1;
-X.textAlign='center';X.font='700 16px "Trebuchet MS",sans-serif';for(const q of TX){X.globalAlpha=Math.min(1,q.t*2);X.fillStyle=q.c?'#ffb020':'#fff';X.fillText(Math.round(q.v),q.x,q.y)}X.globalAlpha=1;
+X.textAlign='center';X.font='700 16px "Trebuchet MS",sans-serif';for(const q of TX){X.globalAlpha=Math.min(1,q.t*2);X.fillStyle=q.c?'#ffb020':'#fff';X.fillText(Math.round(q.v*10)/10,q.x,q.y)}X.globalAlpha=1;
 if(fl>0){X.strokeStyle=`rgba(255,40,70,${fl})`;X.lineWidth=70;X.strokeRect(0,0,W,H)}
 X.fillStyle='#ffffff18';X.fillRect(0,0,W,10);X.fillStyle='#4dffd2';X.fillRect(0,0,W*xp/xpn,10);
 X.fillStyle='#00000099';X.fillRect(20,24,260,22);X.fillStyle=P.hp/P.hpMax<.3?'#ff4d6d':'#5cff8a';X.fillRect(20,24,260*Math.max(0,P.hp)/P.hpMax,22);
