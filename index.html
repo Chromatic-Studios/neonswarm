@@ -33,7 +33,7 @@ const U=[
 ['move','Fleet Feet','👟',0,1,'+10% move speed',()=>P.move*=1.1],
 ['mag','Magnetism','🧲',0,1,'+40% pickup range',()=>P.mag*=1.4],
 ['xp','Quick Learner','📘',0,1,'+15% XP gain',()=>P.xpm*=1.15],
-['bspd','Rocket Fuel','🚀',0,1,'+20% bullet speed & range',()=>{P.spd*=1.2;P.range*=1.1}],
+['bspd','Rocket Fuel','🚀',0,1,'+20% bullet speed',()=>P.spd*=1.2],
 ['regen','Regeneration','🩹',0,1,'+0.5 HP per second',()=>P.regen+=.5],
 ['rate','Hair Trigger','⚡',0,2,'+20% fire rate',()=>P.rate*=1.2],
 ['crit','Eagle Eye','🎯',0,2,'+10% crit chance',()=>P.crit+=.1],
@@ -60,7 +60,7 @@ const PCAP=3500,PA=new Float32Array(PCAP*7);let np=0;
 function part(x,y,n,ci,s0,l0){for(let i=0;i<n&&np<PCAP;i++){const a=R()*TAU,s=s0*(.3+R()*.9),o=np++*7;PA[o]=x;PA[o+1]=y;PA[o+2]=Math.cos(a)*s;PA[o+3]=Math.sin(a)*s;PA[o+5]=l0*(.5+R()*.6);PA[o+4]=PA[o+5];PA[o+6]=ci}}
 function bul(x,y,vx,vy,life,dmg,r,pi,bo,own,cr){if(nb>=CAP)return;const o=nb++*S;B[o]=x;B[o+1]=y;B[o+2]=vx;B[o+3]=vy;B[o+4]=life;B[o+5]=dmg;B[o+6]=r;B[o+7]=pi;B[o+8]=bo;B[o+9]=-1;B[o+10]=own;B[o+11]=cr}
 const rmB=i=>{nb--;if(i!==nb)B.copyWithin(i*S,nb*S,nb*S+S)};
-const ebul=(x,y,a,s,d)=>bul(x,y,Math.cos(a)*s,Math.sin(a)*s,6,d,5,0,0,1,0);
+const ebul=(x,y,a,s,d)=>bul(x,y,Math.cos(a)*s,Math.sin(a)*s,99,d,5,0,0,1,0);
 const CS=80,GC=16,GR=9,GH=new Int32Array(GC*GR),GN=new Int32Array(700);
 const gi=(x,y)=>cl(y/CS|0,0,GR-1)*GC+cl(x/CS|0,0,GC-1);
 function grid(){GH.fill(-1);for(let i=0;i<E.length;i++){const e=E[i];if(e.sp>0||e.dead)continue;const c=gi(e.x,e.y);GN[i]=GH[c];GH[c]=i}}
@@ -81,11 +81,11 @@ function pick(){const r=R();if(wave>=4&&r<.12)return'shooter';if(wave>=3&&r<.22)
 function startWave(){wave++;phase='fight';wt=Math.min(40,20+wave*1.5);bt=0;P.hp=P.hpMax;
 if(wave>SV.best){SV.best=wave;const nu=U.filter(u=>u[3]==wave).map(u=>u[1]);if(nu.length)msg.push({s:'NEW UPGRADE UNLOCKED: '+nu.join(', '),t:3.5,c:'#4dffd2',y:.62});save()}
 if(wave%5==0){boss=mk('boss');msg.push({s:'!! BOSS !!',t:2.5,c:'#ff4d6d',y:.4});snd('B',90,.9,'sawtooth',.1,.4)}else msg.push({s:'WAVE '+wave,t:1.8,c:'#fff',y:.4})}
-function newGame(){P={x:W/2,y:H/2,r:12,hp:100,hpMax:100,regen:0,move:240,dmg:1,rate:4,proj:1,pierce:0,spd:640,crit:.05,critD:2,mag:100,xpm:1,bounce:0,boom:0,orbit:0,home:0,leech:0,range:560,cd:0,inv:0,oa:0,aim:0};
+function newGame(){P={x:W/2,y:H/2,cx:W/2+160,cy:H/2,r:12,hp:100,hpMax:100,regen:0,move:240,dmg:1,rate:4,proj:1,pierce:0,spd:640,crit:.05,critD:2,mag:100,xpm:1,bounce:0,boom:0,orbit:0,home:0,leech:0,range:560,cd:0,inv:0,oa:0,aim:0};
 E=[];G=[];TX=[];RG=[];nb=0;np=0;wave=0;kills=0;lvl=1;xp=0;xpn=7;pend=0;boss=null;msg=[];hs=0;shk=0;st='play';OV.style.display='none';startWave()}
 function showOV(h){OV.innerHTML=h;OV.style.display='flex'}
 function menu(){const ul=U.filter(u=>u[3]).map(u=>SV.best>=u[3]?`${u[2]} ${u[1]}`:`<s>🔒 reach wave ${u[3]}</s>`).join(' &nbsp;·&nbsp; ');
-showOV(`<h1>NEON SWARM</h1><p>WASD move &nbsp;·&nbsp; ARROW KEYS aim &nbsp;·&nbsp; SPACE shoot &nbsp;·&nbsp; 1 2 3 pick upgrades &nbsp;·&nbsp; M mute</p><p>Infinite waves. Boss every 5 waves. Reach new waves to unlock upgrades.</p><p class="ul">${ul}</p><p>Best wave: <b>${SV.best}</b> &nbsp; Total kills: <b>${SV.kills}</b></p><button>START</button>`);st='menu'}
+showOV(`<h1>NEON SWARM</h1><p>WASD move &nbsp;·&nbsp; ARROW KEYS move crosshair &nbsp;·&nbsp; SPACE shoot &nbsp;·&nbsp; 1 2 3 pick upgrades &nbsp;·&nbsp; M mute</p><p>Infinite waves. Boss every 5 waves. Bullets fly until they leave the screen or the round ends.</p><p class="ul">${ul}</p><p>Best wave: <b>${SV.best}</b> &nbsp; Total kills: <b>${SV.kills}</b></p><button>START</button>`);st='menu'}
 function over(){st='over';SV.best=Math.max(SV.best,wave);save();snd('o',200,1,'sawtooth',.1,.2);const nx=U.filter(u=>u[3]>SV.best).sort((a,b)=>a[3]-b[3])[0];
 showOV(`<h2>YOU DIED</h2><p>Wave <b>${wave}</b> · Level <b>${lvl}</b> · <b>${kills}</b> kills</p><p>Best wave: ${SV.best}${nx?` · next unlock at wave ${nx[3]}`:''}</p><button>TRY AGAIN</button>`)}
 function rq(){const rw=[100,35+wave*3,Math.max(0,wave-3)*4,Math.max(0,wave-7)*2];let r=R()*rw.reduce((a,b)=>a+b),i=0;while(i<3&&r>rw[i]){r-=rw[i];i++}return i+1}
@@ -95,18 +95,19 @@ snd('l',440,.5,'sine',.07,2);snd('l2',660,.4,'sine',.05,2);
 showOV(`<h2>LEVEL ${lvl}${pend>1?` <small>(+${pend-1} more)</small>`:''}</h2><div class="cards">${ch.map((u,i)=>`<div class="card" data-i="${i}" style="--c:${QC[u[4]]};--d:${i*.08}s"><small>QUALITY ${u[4]} ${'★'.repeat(u[4])}</small><i>${u[2]}</i><b>${u[1]}</b><span>${u[5]}</span><em>[${i+1}]</em></div>`).join('')}</div>`)}
 function choose(i){const u=ch[i];if(!u||st!='level')return;u[6]();pend--;snd('c',880,.2,'square',.05,1.5);if(pend>0)openLevel();else{st='play';OV.style.display='none';P.inv=1}}
 function hitP(d){if(P.inv>0)return;P.hp-=d;P.inv=.6;fl=.35;shk=Math.max(shk,9);part(P.x,P.y,16,2,300,.5);snd('p',140,.3,'sawtooth',.09,.3,0);hs=.06;if(P.hp<=0)over()}
-function fire(){const n=P.proj,sp=Math.min(.14,.7/n),life=P.range/P.spd;for(let k=0;k<n;k++){const a=P.aim+(k-(n-1)/2)*sp+(R()-.5)*.04,cr=R()<P.crit?1:0;bul(P.x+Math.cos(a)*16,P.y+Math.sin(a)*16,Math.cos(a)*P.spd,Math.sin(a)*P.spd,life,P.dmg*(cr?P.critD:1),cr?5:3.5,P.pierce,P.bounce,0,cr)}
+function fire(){const n=P.proj,sp=Math.min(.14,.7/n);for(let k=0;k<n;k++){const a=P.aim+(k-(n-1)/2)*sp+(R()-.5)*.04,cr=R()<P.crit?1:0;bul(P.x+Math.cos(a)*16,P.y+Math.sin(a)*16,Math.cos(a)*P.spd,Math.sin(a)*P.spd,999,P.dmg*(cr?P.critD:1),cr?5:3.5,P.pierce,P.bounce,0,cr)}
 part(P.x+Math.cos(P.aim)*18,P.y+Math.sin(P.aim)*18,2,1,150,.15);snd('s',700+R()*100,.05,'square',.012,.5,50)}
 function upd(dt){fr++;ab=14;
 let ix=(K.d?1:0)-(K.a?1:0),iy=(K.s?1:0)-(K.w?1:0);if(joy.on){ix=joy.x;iy=joy.y}
 const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
 P.x=cl(P.x+ix*P.move*dt,P.r,W-P.r);P.y=cl(P.y+iy*P.move*dt,P.r,H-P.r);P.inv-=dt;P.hp=Math.min(P.hpMax,P.hp+P.regen*dt);
-if(phase=='fight'){wt-=dt;if(wt<=0&&!boss){phase='break';bt=3;P.hp=P.hpMax;for(const e of E)if(!e.dead)die(e);for(let i=nb-1;i>=0;i--)if(B[i*S+10])rmB(i);msg.push({s:'WAVE CLEARED',t:1.8,c:'#4dffd2',y:.4})}
+if(phase=='fight'){wt-=dt;if(wt<=0&&!boss){phase='break';bt=3;P.hp=P.hpMax;for(const e of E)if(!e.dead)die(e);nb=0;msg.push({s:'WAVE CLEARED',t:1.8,c:'#4dffd2',y:.4})}
 else if(!boss){bt-=dt;if(bt<=0){bt=Math.max(.15,.95-wave*.03);let n=1+(wave/5|0);for(;n--&&E.length<250;)mk(pick())}}}
 else{bt-=dt;if(bt<=0)startWave()}
 const ax=(K.arrowright?1:0)-(K.arrowleft?1:0),ay=(K.arrowdown?1:0)-(K.arrowup?1:0);let shoot=K[' '];
-if(ax||ay)P.aim=Math.atan2(ay,ax);
-if(joy.on){shoot=1;let bd=P.range*P.range;for(const e of E){if(e.dead||e.sp>0)continue;const dx=e.x-P.x,dy=e.y-P.y,d=dx*dx+dy*dy;if(d<bd){bd=d;P.aim=Math.atan2(dy,dx)}}}
+P.cx=cl(P.cx+ax*760*dt,0,W);P.cy=cl(P.cy+ay*760*dt,0,H);
+if(joy.on){shoot=1;let bd=1e9;for(const e of E){if(e.dead||e.sp>0)continue;const dx=e.x-P.x,dy=e.y-P.y,d=dx*dx+dy*dy;if(d<bd){bd=d;P.cx=e.x;P.cy=e.y}}}
+P.aim=Math.atan2(P.cy-P.y,P.cx-P.x);
 P.cd-=dt;if(shoot){let g=0;while(P.cd<=0&&g++<4){P.cd+=1/P.rate;fire()}}else P.cd=Math.max(P.cd,0);
 for(const e of E){if(e.dead)continue;e.fl-=dt;e.ocd-=dt;if(e.sp>0){e.sp-=dt;continue}
 const dx=P.x-e.x,dy=P.y-e.y,dist=Math.hypot(dx,dy)||1;let mx=dx/dist,my=dy/dist,sp=e.s;
@@ -154,7 +155,8 @@ else if(!s&&e.sh!=1){X.fillStyle='#0d1024';X.beginPath();X.arc(e.x+Math.cos(a)*r
 X.globalAlpha=1;
 X.fillStyle=P.inv>0&&(fr>>2&1)?'#fff':'#ffd24a';X.shadowColor='#ffb020';X.shadowBlur=18;X.beginPath();X.arc(P.x,P.y,P.r,0,TAU);X.fill();X.shadowBlur=0;
 X.strokeStyle='#fff';X.lineWidth=5;X.lineCap='round';X.beginPath();X.moveTo(P.x,P.y);X.lineTo(P.x+Math.cos(P.aim)*20,P.y+Math.sin(P.aim)*20);X.stroke();
-X.globalAlpha=.25;X.lineWidth=2;X.beginPath();X.moveTo(P.x+Math.cos(P.aim)*30,P.y+Math.sin(P.aim)*30);X.lineTo(P.x+Math.cos(P.aim)*90,P.y+Math.sin(P.aim)*90);X.stroke();X.globalAlpha=1;
+X.globalAlpha=.15;X.lineWidth=1.5;X.setLineDash([6,8]);X.beginPath();X.moveTo(P.x,P.y);X.lineTo(P.cx,P.cy);X.stroke();X.setLineDash([]);X.globalAlpha=1;
+X.strokeStyle='#ff4d6d';X.lineWidth=2.5;X.beginPath();X.arc(P.cx,P.cy,13,0,TAU);X.moveTo(P.cx-22,P.cy);X.lineTo(P.cx-7,P.cy);X.moveTo(P.cx+7,P.cy);X.lineTo(P.cx+22,P.cy);X.moveTo(P.cx,P.cy-22);X.lineTo(P.cx,P.cy-7);X.moveTo(P.cx,P.cy+7);X.lineTo(P.cx,P.cy+22);X.stroke();
 if(P.orbit){X.fillStyle='#4dffd2';X.beginPath();for(let k=0;k<P.orbit;k++){const a=P.oa+k*TAU/P.orbit,bx=P.x+Math.cos(a)*68,by=P.y+Math.sin(a)*68;X.moveTo(bx+12,by);X.arc(bx,by,12,0,TAU)}X.fill()}
 X.globalCompositeOperation='lighter';
 for(let m=0;m<3;m++){X.beginPath();let any=0;for(let i=0;i<nb;i++){const o=i*S,k=B[o+10]?2:B[o+11]?1:0;if(k!==m)continue;X.moveTo(B[o],B[o+1]);X.lineTo(B[o]-B[o+2]*.025,B[o+1]-B[o+3]*.025);any=1}
